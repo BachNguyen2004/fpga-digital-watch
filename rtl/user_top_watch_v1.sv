@@ -103,7 +103,8 @@ module user_top_watch_v1 #(
 
   // Derive 1 Hz tick from system clock
   restartable_rate_generator #(
-      .CYCLE_COUNT(CYCLES_PER_SECOND)
+      .CYCLE_COUNT(CYCLES_PER_SECOND)  //how many clk rising edges before one seconds_tick pulse
+                                       //seconds_tick happens once every 50,000,000 clock cycles
   ) u_divider_1_hz (
       .clk (clk),
       .run (1'b1),
@@ -133,7 +134,8 @@ module user_top_watch_v1 #(
   // Zero - extend counter values to display outputs
   assign hours_disp = {2'b0, hours};
   assign minutes_disp = {1'b0, minutes};
-  assign seconds_disp = {1'b0, seconds};
+  assign seconds_disp = {1'b0, seconds};  //Increase by 1 every second_ticks
+                                          //(Happend at the next clk rising edge after second_ticks = 1)
 
   // Unused outputs for V1
   assign led = 10'b0;
