@@ -25,12 +25,12 @@ module user_top_stopwatch_v1 #(
     input logic [3:0] button,
     input logic [9:0] sw,
     output logic [9:0] led,
-    output logic [6:0] hours_disp,
     output logic [6:0] minutes_disp,
     output logic [6:0] seconds_disp,
-    output logic blank_hours,
+    output logic [6:0] centiseconds_disp,
     output logic blank_minutes,
-    output logic blank_seconds
+    output logic blank_seconds,
+    output logic blank_centiseconds
 );
 
   // --------------------
@@ -95,6 +95,8 @@ module user_top_stopwatch_v1 #(
   logic [19:0] live_time;
   logic [19:0] display_time;
 
+  // Pack all of them into one function because they freeze together at the same clock edge
+  // Otherwise, might freeze them at slightly different times
   assign live_time = {live_minutes, live_seconds, live_centiseconds};
 
   snapshot_mux #(
@@ -106,22 +108,21 @@ module user_top_stopwatch_v1 #(
       .q(display_time)
   );
 
-  assign hours_disp    = display_time[19:13];  // Stopwatch minutes
-  assign minutes_disp  = {1'b0, display_time[12:7]};  // Stopwatch seconds, zero-extended
-  assign seconds_disp  = display_time[6:0];  // Stopwatch centiseconds
+  assign minutes_disp       = display_time[19:13];  // Stopwatch minutes
+  assign seconds_disp       = {1'b0, display_time[12:7]};  // Stopwatch seconds, zero-extended
+  assign centisecond_disp   = display_time[6:0];  // Stopwatch centiseconds
 
   // --------------------
   // Unused board features
   // --------------------
 
-  assign led           = 10'b0;
+  assign led                = 10'b0;
 
-  assign blank_hours   = 1'b0;
-  assign blank_minutes = 1'b0;
-  assign blank_seconds = 1'b0;
+  assign blank_minutes      = 1'b0;
+  assign blank_seconds      = 1'b0;
+  assign blank_centiseconds = 1'b0;
 
   // button[3:2] and sw are unused in stopwatch v1.
   wire unused_inputs = &{1'b0, button[3:2], sw};
-
 
 endmodule
