@@ -20,17 +20,17 @@ module cascade_counter #(
 
   // Match the comparison constants to the counter widths.
   // This avoids comparing small counters against 32-bit int values.
-  localparam logic [W0-1:0] COUNT0_MAX = W0'(N0 - 1);
-  localparam logic [W1-1:0] COUNT1_MAX = W1'(N1 - 1);
+  localparam logic [W0-1:0] Count0Max = W0'(N0 - 1);
+  localparam logic [W1-1:0] Count1Max = W1'(N1 - 1);
 
   logic enable1;
   logic enable2;
 
   // count1 only advances when count0 is about to wrap.
-  assign enable1 = enable && (count0 == COUNT0_MAX);
+  assign enable1 = enable && (count0 == Count0Max);
 
   // count2 only advances when both lower counters are about to wrap.
-  assign enable2 = enable && (count0 == COUNT0_MAX) && (count1 == COUNT1_MAX);
+  assign enable2 = enable && (count0 == Count0Max) && (count1 == Count1Max);
 
   mod_n_counter #(
       .N(N0),
