@@ -70,13 +70,13 @@ module user_top_brightness_wrapper #(
   // Frequency = 1000 Hz, fast enough that display looks steady.
   // ------------------------------------------------------------
 
-  localparam int PWM_CYCLES = CYCLES_PER_SECOND / 1000;
+  localparam int PwmCycles = CYCLES_PER_SECOND / 1000;
   logic [16:0] pwm_count;
   logic [16:0] duty_cycles;
   logic        pwm_blank;
 
   mod_n_counter #(
-      .N(PWM_CYCLES),
+      .N(PwmCycles),
       .WIDTH(17)
   ) u_pwm_counter (
       .clk(clk),
@@ -100,11 +100,11 @@ module user_top_brightness_wrapper #(
 
   always_comb begin
     case (brightness_sel)
-      2'b00:   duty_cycles = 17'(PWM_CYCLES / 8);  // 12.5%
-      2'b01:   duty_cycles = 17'(PWM_CYCLES / 4);  // 25%
-      2'b11:   duty_cycles = 17'(PWM_CYCLES / 2);  // 50%
-      2'b10:   duty_cycles = 17'(PWM_CYCLES);  // 100%
-      default: duty_cycles = 17'(PWM_CYCLES);
+      2'b00:   duty_cycles = 17'(PwmCycles / 8);  // 12.5%
+      2'b01:   duty_cycles = 17'(PwmCycles / 4);  // 25%
+      2'b11:   duty_cycles = 17'(PwmCycles / 2);  // 50%
+      2'b10:   duty_cycles = 17'(PwmCycles);  // 100%
+      default: duty_cycles = 17'(PwmCycles);
     endcase
   end
 
