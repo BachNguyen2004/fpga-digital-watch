@@ -15,13 +15,16 @@ module user_top_timepiece_v1 #(
     output logic       blank_seconds
 );
 
-  // Groups all input signals needed by each app.
+  // ------------------------------------------------------------
+  // Structs group all input/output signals together.
+  // This makes the app-selection mux much cleaner.
+  // ------------------------------------------------------------
+
   typedef struct packed {
     logic [3:0] button;
     logic [9:0] sw;
   } ui_in_t;
 
-  // Groups all output signals produced by each app.
   typedef struct packed {
     logic [9:0] led;
     logic [6:0] hours_disp;
@@ -32,64 +35,66 @@ module user_top_timepiece_v1 #(
     logic       blank_seconds;
   } ui_out_t;
 
-  // Each app gets its own input and output bundle.
-  ui_in_t watch_in;
-  ui_in_t stopwatch_in;
-  ui_in_t timer_in;
+  // ------------------------------------------------------------
+  // Inputs and outputs for each app
+  // ------------------------------------------------------------
+
+  ui_in_t  watch_in;
+  ui_in_t  stopwatch_in;
+  ui_in_t  timer_in;
 
   ui_out_t watch_out;
   ui_out_t stopwatch_out;
   ui_out_t timer_out;
 
-  // This is the final selected output bundle.
-  ui_out_t ui_top_out;
+  // ------------------------------------------------------------
+  // Helper input bundles
+  // ------------------------------------------------------------
+
+  ui_in_t  ui_top_in;
+  assign ui_top_in.sw     = sw;
+  assign ui_top_in.button = button;
+
+  ui_in_t ui_top_in_no_buttons;
+  assign ui_top_in_no_buttons.sw     = sw;
+  assign ui_top_in_no_buttons.button = '0;
 
   // ------------------------------------------------------------
-  // App selection
+  // Mode selection using sw[1:0]
   //
-  // sw[1:0] selects which app is active:
-  //   01 -> stopwatch
-  //   11 -> timer
-  //   otherwise -> watch
+  // 00/default = watch
+  // 01         = stopwatch
+  // 11         = timer
   //
-  // All apps receive switches, but only the selected app receives
-  // button presses. Inactive apps receive button = 0.
+  // Only the selected app receives button presses.
+  // All apps still receive switches.
   // ------------------------------------------------------------
 
   logic [1:0] mode_sel;
-
   assign mode_sel = sw[1:0];
 
   always_comb begin
-    // Default: everyone gets switches but no buttons.
-    watch_in.sw         = sw;
-    stopwatch_in.sw     = sw;
-    timer_in.sw         = sw;
+    watch_in     = ui_top_in_no_buttons;
+    stopwatch_in = ui_top_in_no_buttons;
+    timer_in     = ui_top_in_no_buttons;
 
-    watch_in.button     = 4'b0000;
-    stopwatch_in.button = 4'b0000;
-    timer_in.button     = 4'b0000;
-
-    // Send buttons only to the selected app.
     case (mode_sel)
       2'b01: begin
-        stopwatch_in.button = button;
+        stopwatch_in = ui_top_in;
       end
 
       2'b11: begin
-        timer_in.button = button;
+        timer_in = ui_top_in;
       end
 
       default: begin
-        watch_in.button = button;
+        watch_in = ui_top_in;
       end
     endcase
   end
 
   // ------------------------------------------------------------
-  // Instantiate all three apps.
-  // They all run at the same time.
-  // The mux later decides which output is shown.
+  // Instantiate the three apps
   // ------------------------------------------------------------
 
   user_top_watch_v4 #(
@@ -138,10 +143,12 @@ module user_top_timepiece_v1 #(
   );
 
   // ------------------------------------------------------------
-  // Output multiplexer
+  // Output mux
   //
-  // This chooses which app output is actually shown on the board.
+  // Select which app drives the board display.
   // ------------------------------------------------------------
+
+  ui_out_t ui_top_out;
 
   always_comb begin
     case (mode_sel)
@@ -159,7 +166,10 @@ module user_top_timepiece_v1 #(
     endcase
   end
 
-  // Drive the real top-level outputs from the selected app.
+  // ------------------------------------------------------------
+  // Drive real top-level outputs
+  // ------------------------------------------------------------
+
   assign led           = ui_top_out.led;
   assign hours_disp    = ui_top_out.hours_disp;
   assign minutes_disp  = ui_top_out.minutes_disp;
