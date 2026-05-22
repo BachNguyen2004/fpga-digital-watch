@@ -129,6 +129,7 @@ module user_top_timer_v1 #(
   // --------------------------
 
   logic one_hz_tick;
+  logic running;
 
   restartable_rate_generator #(
       .CYCLE_COUNT(CYCLES_PER_SECOND)
@@ -143,7 +144,6 @@ module user_top_timer_v1 #(
   // Timer running state
   // --------------------
 
-  logic running;
   logic timer_zero;
   logic can_start;
 
